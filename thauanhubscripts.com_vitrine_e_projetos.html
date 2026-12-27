@@ -1,0 +1,718 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThauanHubscripts.com — Hospede, proteja e distribua seus scripts</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-violet': '#8b5cf6',
+        'brand-cyan': '#22d3ee',
+        'success': '#34d399',
+        'on-success': '#052e16',
+        'light-primary': '#6B38D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8455EF',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#006877',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#3FE1FD',
+        'light-on-secondary-container': '#00616F',
+        'light-tertiary': '#855000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A76500',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B20',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#DAD9E0',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F3F9',
+        'light-surface-container': '#EEEDF4',
+        'light-surface-container-high': '#E9E7EE',
+        'light-surface-container-highest': '#E3E2E8',
+        'light-on-surface': '#1A1B20',
+        'light-surface-variant': '#E8DFF3',
+        'light-on-surface-variant': '#494454',
+        'light-outline': '#7B7486',
+        'light-outline-variant': '#CBC3D7',
+        'light-inverse-surface': '#2F3035',
+        'light-inverse-on-surface': '#F1F0F7',
+        'light-inverse-primary': '#D0BCFF',
+        'dark-primary': '#D0BCFF',
+        'dark-on-primary': '#3C0091',
+        'dark-primary-container': '#A078FF',
+        'dark-on-primary-container': '#14003B',
+        'dark-secondary': '#5DE6FF',
+        'dark-on-secondary': '#00363E',
+        'dark-secondary-container': '#00CBE6',
+        'dark-on-secondary-container': '#00515D',
+        'dark-tertiary': '#FFB869',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#CA801E',
+        'dark-on-tertiary-container': '#190B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121318',
+        'dark-on-background': '#E3E2E8',
+        'dark-surface': '#121318',
+        'dark-surface-dim': '#121318',
+        'dark-surface-bright': '#38393E',
+        'dark-surface-container-lowest': '#0D0E12',
+        'dark-surface-container-low': '#1A1B20',
+        'dark-surface-container': '#1E1F24',
+        'dark-surface-container-high': '#292A2F',
+        'dark-surface-container-highest': '#34343A',
+        'dark-on-surface': '#E3E2E8',
+        'dark-surface-variant': '#494454',
+        'dark-on-surface-variant': '#CBC3D7',
+        'dark-outline': '#958EA0',
+        'dark-outline-variant': '#494454',
+        'dark-inverse-surface': '#E3E2E8',
+        'dark-inverse-on-surface': '#2F3035',
+        'dark-inverse-primary': '#6D3BD7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-[1024px] flex flex-col bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <a href="#inicio" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-primary text-dark-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">terminal</span>
+          </span>
+          <span class="font-display text-title-lg text-dark-on-surface" data-design-text-token="title-lg">
+            ThauanHubscripts<span class="text-dark-primary">.com</span>
+          </span>
+        </a>
+
+        <nav aria-label="Navegação principal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#projetos" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">Projetos</a>
+          <a href="#recursos" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">Recursos</a>
+          <a href="#como-funciona" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">Como funciona</a>
+          <a href="#faq" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-secondary -->
+          <a href="#projetos" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm h-10 px-gutter-md rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+            <span data-design-text-token="label-lg">Entrar</span>
+          </a>
+          <!-- COMPONENT: button-primary -->
+          <a href="#projetos" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm h-10 px-gutter-md rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+            <span data-design-text-token="label-lg">Criar conta grátis</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="inicio" class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="py-section border-b border-dark-outline-variant bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container border border-dark-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">
+                Hospedagem multiusuário para scripts Lua e Luau
+              </span>
+            </div>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">
+              Hospede, proteja e <span class="text-dark-primary">distribua</span> seus scripts.
+            </h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
+              Crie sua conta, salve seus scripts para sempre, publique atualizações com histórico permanente e controle cada chave por HWID — sem planos ou cobranças.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <!-- COMPONENT: button-with-icon -->
+              <a href="#projetos" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm h-12 px-gutter-lg rounded-md bg-dark-primary text-dark-on-primary font-label text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-lg">Explorar projetos</span>
+              </a>
+
+              <a href="#como-funciona" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm h-12 px-gutter-lg rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+                <span data-design-text-token="label-lg">Como funciona</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-title-lg text-dark-on-surface tabular-nums">4</span>
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Workspaces ativos</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-title-lg text-dark-on-surface tabular-nums">3</span>
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Scripts publicados</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-title-lg text-dark-secondary tabular-nums">8</span>
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Execuções totais</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-title-lg text-success tabular-nums">100%</span>
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Histórico salvo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Universal Loader Terminal Card -->
+          <div class="lg:col-span-6">
+            <div class="rounded-xl bg-dark-surface-container-low border border-dark-outline-variant overflow-hidden">
+              <div class="px-gutter-lg py-gutter-md bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-dark-secondary text-title-md" aria-hidden="true">code</span>
+                  <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">loader-universal.lua</span>
+                </div>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">
+                  <span data-design-text-token="label-sm">PC &amp; Mobile</span>
+                </span>
+              </div>
+
+              <div class="p-gutter-lg flex flex-col gap-gutter-md">
+                <pre class="p-gutter-md rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed"><code>-- ThauanHubscripts.com Universal Loader
+getgenv().TH_KEY = &#34;SUA-CHAVE-32-CARACTERES&#34;
+local url = &#34;https://thauanhubscripts.com/api/v1/loader/scr_e1fbe76e28fc1e95&#34;
+loadstring(game:HttpGet(url))()</code></pre>
+
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-dark-primary text-title-md" aria-hidden="true">verified_user</span>
+                    <span class="font-body text-body-md text-dark-on-surface-variant">Proteção HWID + Link assinado de curta duração</span>
+                  </div>
+                  <button type="button" onclick="copyText(this, &#39;loadstring(game:HttpGet(&#34;https://thauanhubscripts.com/api/v1/loader/scr_e1fbe76e28fc1e95&#34;))()&#39;)" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                    <span>Copiar loader</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vitrine de Projetos e Scripts do Arquivo -->
+      <section id="projetos" class="py-section border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm max-w-2xl">
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
+                Projetos e scripts do pacote
+              </h2>
+              <p class="font-body text-body-md text-dark-on-surface-variant">
+                Todos os workspaces, projetos e builds Luau carregados diretamente dos bancos SQLite do seu arquivo completo.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Filtrar projetos">
+              <button type="button" data-filter="all" onclick="filterProjects(&#39;all&#39;, this)" class="filter-btn h-9 px-gutter-md rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change">
+                Todos (4)
+              </button>
+              <button type="button" data-filter="active" onclick="filterProjects(&#39;active&#39;, this)" class="filter-btn h-9 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                Com scripts (3)
+              </button>
+              <button type="button" data-filter="medium" onclick="filterProjects(&#39;medium&#39;, this)" class="filter-btn h-9 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                Ofuscação Medium (2)
+              </button>
+            </div>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+
+            <!-- Project 1: Thauan Hub (usr_7e21af5845d5) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="active" class="project-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Thauan Hub</span>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Ativo</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">
+                      v1.0.5 · scr_e1fbe76e28fc1e95
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant tabular-nums">
+                    7 execuções
+                  </span>
+                </header>
+
+                <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                  Scripts Op (Blox Fruits) hospedado no projeto <strong class="text-dark-on-surface font-medium">Meu primeiro projeto</strong> do workspace Thauan Hub.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Ofuscação: Light
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    FFA: Ativo
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Reset HWID: 3 dias
+                  </span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Workspace: Thauan Hub</span>
+                <button type="button" onclick="copyText(this, &#39;loadstring(game:HttpGet(&#34;https://thauanhubscripts.com/api/v1/loader/scr_e1fbe76e28fc1e95&#34;))()&#39;)" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                  <span>Copiar loader</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Project 2: Casca De bala (usr_c9d5d2bdc592) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="active medium" class="project-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">ThauanHub</span>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Ativo</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">
+                      v1.0.0 · scr_de1ca309c88d8c82
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant tabular-nums">
+                    1 execução
+                  </span>
+                </header>
+
+                <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                  Scripts de box com build protegida por Heartbeat e Lightning no workspace Casca De bala.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Ofuscação: Medium
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Heartbeat + Lightning
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    FFA: Ativo
+                  </span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Workspace: Casca De bala</span>
+                <button type="button" onclick="copyText(this, &#39;loadstring(game:HttpGet(&#34;https://thauanhubscripts.com/api/v1/loader/scr_de1ca309c88d8c82&#34;))()&#39;)" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                  <span>Copiar loader</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Project 3: Thauan Owner (usr_owner) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="active medium" class="project-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Thauan Hub (Owner)</span>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-success text-on-success font-label text-label-sm">Ativo</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">
+                      v1.0.0 · scr_8a4c3893dce21b53
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant tabular-nums">
+                    0 execuções
+                  </span>
+                </header>
+
+                <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                  Script com alto Farm level 3000 no projeto principal do proprietário (<span class="font-mono text-mono-sm">prj_5feed615</span>).
+                </p>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Ofuscação: Medium
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Heartbeat + Lightning
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Role: Owner
+                  </span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Workspace: Thauan (Owner)</span>
+                <button type="button" onclick="copyText(this, &#39;loadstring(game:HttpGet(&#34;https://thauanhubscripts.com/api/v1/loader/scr_8a4c3893dce21b53&#34;))()&#39;)" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-md bg-dark-primary text-dark-on-primary font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                  <span>Copiar loader</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Project 4: Joel (usr_ee2cea4230ef) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-category="empty" class="project-card h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Workspace Joel</span>
+                      <span class="px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm">Pronto</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">
+                      prj_9a0f1c0a · Meu primeiro projeto
+                    </span>
+                  </div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm text-dark-on-surface-variant tabular-nums">
+                    0 scripts
+                  </span>
+                </header>
+
+                <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                  Agrupe aqui seus scripts e chaves. Workspace isolado pronto para receber o primeiro arquivo Lua ou Luau.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Reset HWID: 3 dias
+                  </span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm text-dark-on-surface-variant">
+                    Banco SQLite dedicado
+                  </span>
+                </div>
+              </div>
+
+              <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+                <span class="font-label text-label-sm text-dark-on-surface-variant">Workspace: Joel</span>
+                <a href="#como-funciona" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-md bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-highest transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">upload_file</span>
+                  <span>Enviar script</span>
+                </a>
+              </footer>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Recursos da Plataforma -->
+      <section id="recursos" class="py-section border-b border-dark-outline-variant bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
+              Tudo o que você precisa para gerenciar scripts
+            </h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant">
+              Arquitetura pensada para estabilidade: histórico imutável de versões, proteção por HWID e loader compatível com PC e mobile.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-dark-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">dns</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Hospedagem de scripts</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Salve seu código Luau, publique versões e entregue sempre a build mais recente por um loader com endereço fixo.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-success">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Scripts salvos para sempre</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Nada é apagado: cada salvamento vira uma revisão numerada e cada publicação entra no histórico permanente com hash e nota.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-dark-secondary">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Atualizações com changelog</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Publique patch, minor, major ou versão personalizada. Restaure qualquer revisão anterior diretamente no editor.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-dark-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">shield_lock</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Whitelist por HWID</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Cada chave é vinculada ao dispositivo no primeiro uso. Chaves compartilhadas são bloqueadas e o reset preserva o prazo.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-dark-tertiary">
+                <span class="material-symbols-outlined" aria-hidden="true">vpn_key</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Chaves avançadas</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Gere até 200 chaves por lote, defina validade ou vitalícias, estenda prazos, exporte CSV e audite cada evento.
+              </p>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-surface-container-high flex items-center justify-center text-dark-secondary">
+                <span class="material-symbols-outlined" aria-hidden="true">redeem</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface" data-design-text-token="title-lg">Rewards opcionais</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                Ofereça chaves gratuitas em troca de checkpoints. Sem loja, sem planos e sem cobranças — você decide se quer usar.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Como Funciona -->
+      <section id="como-funciona" class="py-section border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
+              Do código ao executor em 3 passos
+            </h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant text-balance">
+              Cada conta recebe um workspace isolado com banco SQLite próprio para projetos, scripts, chaves e logs.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-primary text-dark-on-primary flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface">Crie sua conta</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant">
+                Cadastre-se com e-mail e senha (scrypt) ou use Google ou Discord. Seu workspace já nasce isolado e pronto.
+              </p>
+            </article>
+
+            <article class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface">Hospede e atualize</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant">
+                Crie um projeto, importe seu arquivo .lua ou .txt e escolha o nível de ofuscação (Light ou Medium).
+              </p>
+            </article>
+
+            <article class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-dark-surface-container border border-dark-outline-variant">
+              <div class="w-10 h-10 rounded-md bg-success text-on-success flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-dark-on-surface">Gere chaves e distribua</h3>
+              <p class="font-body text-body-md text-dark-on-surface-variant">
+                Compartilhe o loader universal para PC e mobile e acompanhe execuções, HWIDs e webhooks em tempo real.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="py-section border-b border-dark-outline-variant bg-dark-surface">
+        <div class="max-w-4xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-dark-on-surface">
+              Perguntas frequentes
+            </h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant">
+              Detalhes sobre segurança, revisões permanentes, executores suportados e Rewards.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <details open class="group rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-dark-on-surface">
+                <span>O que é o ThauanHubscripts.com?</span>
+                <span class="material-symbols-outlined text-dark-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="mt-gutter-md font-body text-body-md text-dark-on-surface-variant">
+                É uma plataforma multiusuário para hospedar, proteger e distribuir scripts Lua/Luau. Cada conta tem o seu próprio workspace com projetos, scripts, chaves, logs e configurações.
+              </p>
+            </details>
+
+            <details class="group rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-dark-on-surface">
+                <span>O loader funciona em quais executores?</span>
+                <span class="material-symbols-outlined text-dark-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="mt-gutter-md font-body text-body-md text-dark-on-surface-variant">
+                Em executores de PC e mobile. O loader detecta automaticamente a API HTTP disponível, adapta o HWID por gethwid, RbxAnalyticsService ou arquivo persistente e define LRM_LastError em qualquer falha.
+              </p>
+            </details>
+
+            <details class="group rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-dark-on-surface">
+                <span>Meus scripts podem ser perdidos?</span>
+                <span class="material-symbols-outlined text-dark-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="mt-gutter-md font-body text-body-md text-dark-on-surface-variant">
+                Não. Os scripts são salvos permanentemente: não existe exclusão de script no painel, e cada salvamento ou atualização gera uma revisão no histórico com restauração a qualquer momento.
+              </p>
+            </details>
+
+            <details class="group rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-dark-on-surface">
+                <span>Existe loja, planos ou pagamentos?</span>
+                <span class="material-symbols-outlined text-dark-on-surface-variant transition-transform duration-state-change group-open:rotate-180" aria-hidden="true">expand_more</span>
+              </summary>
+              <p class="mt-gutter-md font-body text-body-md text-dark-on-surface-variant">
+                Não. O ThauanHubscripts.com não possui loja, checkout ou cobranças. O foco é hospedagem permanente, gerenciamento de chaves HWID e distribuição via loader e Rewards opcionais.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-surface-container-lowest py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-page-margin flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-dark-primary text-title-md" aria-hidden="true">terminal</span>
+          <span class="font-display text-title-md text-dark-on-surface">ThauanHubscripts.com</span>
+        </div>
+        <p class="font-body text-body-md text-dark-on-surface-variant">
+          Plataforma de hospedagem, proteção HWID e distribuição de scripts Lua/Luau.
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    function filterProjects(category, clickedBtn) {
+      const cards = document.querySelectorAll('.project-card');
+      cards.forEach((card) => {
+        const cats = card.getAttribute('data-category') || '';
+        if (category === 'all' || cats.includes(category)) {
+          card.removeAttribute('hidden');
+        } else {
+          card.setAttribute('hidden', 'true');
+        }
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.className = 'filter-btn h-9 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-container-highest transition-colors duration-state-change';
+      });
+      clickedBtn.className = 'filter-btn h-9 px-gutter-md rounded-full bg-dark-primary text-dark-on-primary font-label text-label-sm transition-colors duration-state-change';
+    }
+
+    function copyText(btn, text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const label = btn.querySelector('span:last-child');
+      if (label) {
+        const prev = label.textContent;
+        label.textContent = 'Copiado!';
+        setTimeout(() => { label.textContent = prev; }, 1600);
+      }
+    }
+  </script>
+
+
+</body></html>

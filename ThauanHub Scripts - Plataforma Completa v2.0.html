@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThauanHub Scripts — Plataforma Completa v2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    },
+                    colors: {
+                        obsidian: '#060b16',
+                        slateDark: '#0b1222',
+                        cardDark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --accent: #3b82f6;
+            --accent-2: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.45);
+        }
+        body {
+            background-color: #060b16;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .bg-grid {
+            background-size: 44px 44px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            animation: gridMove 24s linear infinite;
+        }
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 44px 44px; }
+        }
+        .orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.24;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -25px) scale(1.08); }
+        }
+        .glass {
+            background: rgba(11, 18, 34, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(59, 130, 246, 0.16);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(11, 18, 34, 0.94));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.12);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.34);
+            box-shadow: 0 12px 35px -10px rgba(37, 99, 235, 0.25);
+        }
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+            box-shadow: 0 0 22px -4px var(--accent-glow);
+            transition: all 0.25s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 30px -2px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transition: left 0.55s ease;
+        }
+        .btn-glow:hover::after { left: 140%; }
+        .accent-text { color: var(--accent-2); }
+        .accent-border { border-color: var(--accent-2); }
+        .accent-bg-soft { background-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter { animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #060b16; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+        .faq-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, opacity 0.3s ease; opacity: 0; }
+        .faq-item.open .faq-content { max-height: 240px; opacity: 1; }
+        .faq-item.open .faq-icon { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 bg-grid pointer-events-none z-0"></div>
+    <div class="orb w-96 h-96 -top-24 -left-24" style="background: var(--accent);"></div>
+    <div class="orb w-[28rem] h-[28rem] bottom-0 -right-32" style="background: var(--accent-2); animation-delay: -6s;"></div>
+
+    <!-- Toasts -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. LANDING PAGE                                                       -->
+    <!-- ===================================================================== -->
+    <div id="landing-page" class="relative z-10 min-h-screen flex flex-col">
+        <header class="sticky top-0 z-40 glass border-b border-sky-500/10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl btn-glow flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l2 2 3.5-4"/>
+                        </svg>
+                    </div>
+                    <span class="font-extrabold text-lg tracking-tight text-white">Thauan<span class="accent-text">Hub</span></span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <a href="#recursos" class="hover:text-sky-400 transition">Recursos</a>
+                    <a href="#como-funciona" class="hover:text-sky-400 transition">Como Funciona</a>
+                    <a href="#planos" class="hover:text-sky-400 transition">Loja / Planos</a>
+                    <a href="#faq" class="hover:text-sky-400 transition">FAQ</a>
+                    <button onclick="openRewardPage()" class="text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1">
+                        <span>🎁 Pegar Key</span>
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openRewardPage()" class="md:hidden px-2.5 py-2 text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 rounded-lg">
+                        Key
+                    </button>
+                    <button onclick="openAuthModal('login')" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white rounded-lg hover:bg-white/5 transition">
+                        Entrar
+                    </button>
+                    <button onclick="enterDashboard()" class="btn-glow px-3.5 py-2 text-xs sm:text-sm font-semibold text-white rounded-xl">
+                        Painel
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="relative pt-12 pb-14 sm:pt-18 sm:pb-22 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7 text-center lg:text-left animate-enter">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full accent-bg-soft border border-sky-400/25 text-sky-300 text-xs font-semibold mb-5">
+                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                        v2.0 • Proteção, Build & Distribuição Luau
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] mb-5">
+                        Proteja e distribua seus scripts <span class="bg-gradient-to-r from-blue-400 via-sky-400 to-cyan-300 bg-clip-text text-transparent">Luau</span> com segurança máxima
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        A plataforma completa para criadores de scripts Roblox. Build com ofuscação anti-tamper, sistema de keys com HWID Lock, gate de recompensas, loja integrada, logs em tempo real e API REST.
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                        <button onclick="openAuthModal('register')" class="btn-glow w-full sm:w-auto px-7 py-3.5 rounded-xl font-semibold text-white text-sm">
+                            Começar Agora →
+                        </button>
+                        <button onclick="openRewardPage()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 transition text-sm">
+                            🎁 Página Pública de Key
+                        </button>
+                        <button onclick="enterDashboard()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-slate-200 bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 transition text-sm">
+                            Abrir Painel Demo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 animate-enter" style="animation-delay: 0.1s;">
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-2xl border border-sky-400/20">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                                <span class="ml-2 text-xs font-mono text-slate-400">loader.lua</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">● Online</span>
+                        </div>
+                        <div class="relative bg-obsidian/90 rounded-xl p-4 border border-slate-800 font-mono text-xs sm:text-sm text-sky-300 overflow-x-auto">
+                            <div class="text-slate-500 mb-1">-- ThauanHub Protected Loader v2.0</div>
+                            <code class="block break-all leading-relaxed">
+<span class="text-purple-400">script_key</span> = <span class="text-emerald-300">"THAUAN-VIP-94X2-8K1P"</span>;
+<span class="text-blue-400">loadstring</span>(<span class="text-blue-400">game</span>:<span class="text-amber-300">HttpGet</span>(<span class="text-emerald-300">"https://api.thauanhub.gg/v2/loader/bf-main"</span>))()
+                            </code>
+                        </div>
+                        <button onclick="copyText('script_key = &quot;THAUAN-VIP-94X2-8K1P&quot;;\nloadstring(game:HttpGet(&quot;https://api.thauanhub.gg/v2/loader/bf-main&quot;))()', 'Loadstring copiado!')" class="mt-4 w-full py-2.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/35 border border-sky-400/30 text-sky-300 text-sm font-semibold transition">
+                            Copiar Loadstring
+                        </button>
+                        <div class="mt-5 pt-4 border-t border-slate-800/80">
+                            <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Executores Suportados</div>
+                            <div class="flex flex-wrap gap-1.5 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-emerald-300">● Wave</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-emerald-300">● Delta</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-emerald-300">● Solara</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-emerald-300">● Fluxus</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-emerald-300">● Codex</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white counter" data-target="1482900">0</div>
+                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Execuções Totais</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-extrabold accent-text counter" data-target="342">0</div>
+                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Scripts Protegidos</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white counter" data-target="28940">0</div>
+                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Keys Ativas</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 text-center">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">99.9%</div>
+                    <div class="text-xs sm:text-sm text-slate-400 mt-1">Uptime da API</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="recursos" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-800/60">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-3xl font-extrabold text-white mb-2">Recursos Completos</h2>
+                    <p class="text-slate-400 text-sm">Todos os módulos do ThauanHub reconstruídos com animações e persistência local.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">🛡️</div>
+                        <h3 class="text-lg font-bold text-white mb-1">Build & Ofuscação Luau</h3>
+                        <p class="text-sm text-slate-400">Opções reais de Anti-Tamper, Anti-Dump, Control Flow Flatten, String Encryption e watermark.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">🔑</div>
+                        <h3 class="text-lg font-bold text-white mb-1">Keys & HWID em Lote</h3>
+                        <p class="text-sm text-slate-400">Gere até 50 keys por vez, filtros múltiplos, ações em lote, notas e exportação CSV/TXT.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">🎁</div>
+                        <h3 class="text-lg font-bold text-white mb-1">Checkpoints & Loja</h3>
+                        <p class="text-sm text-slate-400">Construtor de etapas (Linkvertise, LootLabs, Work.ink) com página pública e gestão de pacotes.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">📊</div>
+                        <h3 class="text-lg font-bold text-white mb-1">Logs & Payload JSON</h3>
+                        <p class="text-sm text-slate-400">Filtre por severidade, inspecione payloads JSON, simule eventos e exporte o histórico.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">⚡</div>
+                        <h3 class="text-lg font-bold text-white mb-1">API Explorer & Snippets</h3>
+                        <p class="text-sm text-slate-400">Teste endpoints REST direto no navegador e copie snippets em Luau, Node.js, Python e cURL.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-2xl mb-3">🎨</div>
+                        <h3 class="text-lg font-bold text-white mb-1">Temas & Backup JSON</h3>
+                        <p class="text-sm text-slate-400">Troque a cor neon do sistema, exporte/importe backup completo e ative Modo Manutenção.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="como-funciona" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-800/60">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-3xl font-extrabold text-white text-center mb-10">Como Funciona</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-xs font-bold accent-text mb-2">PASSO 01</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Crie seu Projeto & Script</h3>
+                        <p class="text-sm text-slate-400">Configure o projeto, envie seu arquivo `.lua`/`.luau` e rode o Build com proteção personalizada.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-xs font-bold accent-text mb-2">PASSO 02</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Distribua Keys ou Checkpoints</h3>
+                        <p class="text-sm text-slate-400">Venda pacotes pela Loja ou libere keys grátis pela página de recompensas com timer anti-bypass.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="text-xs font-bold accent-text mb-2">PASSO 03</div>
+                        <h3 class="text-lg font-bold text-white mb-2">Monitore em Tempo Real</h3>
+                        <p class="text-sm text-slate-400">Acompanhe gráficos, logs, HWID mismatches e notificações direto no celular ou Discord.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Store / Plans -->
+        <section id="planos" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-800/60">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 class="text-3xl font-extrabold text-white mb-2">Loja & Planos</h2>
+                    <p class="text-slate-400 text-sm">Pacotes sincronizados em tempo real com a aba Recompensas & Loja do painel.</p>
+                </div>
+                <div id="landing-store-grid" class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"></div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="py-16 px-4 sm:px-6 lg:px-8 border-t border-slate-800/60">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-3xl font-extrabold text-white text-center mb-8">Perguntas Frequentes</h2>
+                <div class="space-y-3">
+                    <div class="faq-item glass-card rounded-2xl overflow-hidden">
+                        <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 text-left flex items-center justify-between text-sm sm:text-base font-semibold text-white">
+                            <span>Os dados ficam salvos se eu recarregar a página?</span>
+                            <svg class="faq-icon w-5 h-5 accent-text transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-content px-5 pb-4 text-sm text-slate-400">Sim! Projetos, scripts, builds, keys, checkpoints, planos da loja, logs e configurações ficam salvos no `localStorage` do seu navegador, e você pode exportar/importar backup JSON.</div>
+                    </div>
+                    <div class="faq-item glass-card rounded-2xl overflow-hidden">
+                        <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 text-left flex items-center justify-between text-sm sm:text-base font-semibold text-white">
+                            <span>Funciona bem no celular?</span>
+                            <svg class="faq-icon w-5 h-5 accent-text transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div class="faq-content px-5 pb-4 text-sm text-slate-400">Sim! O menu lateral vira uma gaveta deslizante (drawer), as tabelas viram cards responsivos e todos os botões têm área de toque confortável.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-auto border-t border-slate-800/80 bg-obsidian/80 py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+            <span class="font-bold text-white">Thauan<span class="accent-text">Hub</span> Scripts</span> • Plataforma Completa v2.0 • © 2026
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. PUBLIC REWARD / CHECKPOINT PAGE (reward.js)                        -->
+    <!-- ===================================================================== -->
+    <div id="reward-page" class="hidden relative z-10 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-lg animate-enter">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="closeRewardPage()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                    ← Voltar
+                </button>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">● Sistema Anti-Bypass Ativo</span>
+            </div>
+            <div id="reward-card" class="glass-card rounded-3xl p-6 sm:p-8 border border-sky-400/25 shadow-2xl"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. AUTH MODAL (auth.js)                                               -->
+    <!-- ===================================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-7 relative animate-enter border border-sky-400/25">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5">✕</button>
+            <h3 id="auth-title" class="text-xl font-bold text-white mb-4">Entrar no ThauanHub</h3>
+
+            <div id="auth-tabs" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-obsidian/80 border border-slate-800 mb-5">
+                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white">Entrar</button>
+                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 text-xs font-semibold rounded-lg text-slate-400">Criar Conta</button>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="auth-name-wrap" class="hidden">
+                    <label class="block text-xs text-slate-300 mb-1">Nome de Usuário</label>
+                    <input type="text" id="auth-name" placeholder="ThauanDev" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">E-mail</label>
+                    <input type="email" id="auth-email" value="owner@thauanhub.gg" required class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                </div>
+                <div id="auth-pass-wrap">
+                    <div class="flex justify-between mb-1">
+                        <label class="text-xs text-slate-300">Senha</label>
+                        <button type="button" onclick="switchAuthTab('forgot')" class="text-[11px] text-sky-400 hover:underline">Esqueci a senha</button>
+                    </div>
+                    <input type="password" id="auth-password" value="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn-glow w-full py-3 rounded-xl text-sm font-semibold text-white">Acessar Painel</button>
+            </form>
+
+            <button onclick="quickOwnerLogin()" class="mt-3 w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition">
+                ⚡ Acesso Rápido Demo (Owner)
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. DASHBOARD SPA (8 VIEWS)                                            -->
+    <!-- ===================================================================== -->
+    <div id="dashboard-app" class="hidden relative z-10 min-h-screen flex">
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/65 z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 glass border-r border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+                <button onclick="backToLanding()" class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg btn-glow flex items-center justify-center text-white font-bold text-xs">TH</div>
+                    <div class="text-left">
+                        <div class="font-extrabold text-sm text-white leading-tight">Thauan<span class="accent-text">Hub</span></div>
+                        <div class="text-[10px] text-slate-400">Console v2.0</div>
+                    </div>
+                </button>
+                <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <div class="px-4 pt-3 pb-1">
+                <div class="p-2.5 rounded-xl accent-bg-soft border border-sky-400/20">
+                    <div class="text-[10px] uppercase tracking-wider accent-text font-semibold">Projeto Ativo</div>
+                    <div id="sidebar-active-project" class="text-xs font-bold text-white truncate mt-0.5">Thauan Hub - Blox Fruits</div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1 text-sm" id="sidebar-nav">
+                <button data-view="overview" onclick="switchView('overview')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">📊 Visão Geral</button>
+                <button data-view="projects" onclick="switchView('projects')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">📁 Projetos</button>
+                <button data-view="scripts" onclick="switchView('scripts')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">🧩 Scripts & Build</button>
+                <button data-view="keys" onclick="switchView('keys')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">🔑 Keys</button>
+                <button data-view="rewards" onclick="switchView('rewards')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">🎁 Recompensas & Loja</button>
+                <button data-view="logs" onclick="switchView('logs')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">📜 Logs</button>
+                <button data-view="developer" onclick="switchView('developer')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">⚡ Desenvolvedor</button>
+                <button data-view="settings" onclick="switchView('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition">⚙️ Configurações</button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800/80 space-y-2">
+                <button onclick="openRewardPage()" class="w-full py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/25 text-xs font-semibold text-cyan-300 transition">
+                    🎁 Ver Página de Key
+                </button>
+                <button onclick="backToLanding()" class="w-full py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-300 transition">
+                    ← Sair para Landing
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="sticky top-0 z-30 h-16 glass border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-800 border border-slate-700 text-white">☰</button>
+                    <h1 id="view-title" class="text-base sm:text-xl font-bold text-white truncate">Visão Geral</h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="maintenance-pill" onclick="toggleMaintenance()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition"></button>
+                    <button onclick="toggleNotifDrawer()" class="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 text-sm" title="Notificações">
+                        🔔<span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+                    </button>
+                    <button onclick="openKeyModal()" class="btn-glow px-3 py-2 rounded-xl text-xs font-semibold text-white whitespace-nowrap">+ Key</button>
+                    <button onclick="switchView('settings')" id="topbar-avatar" class="w-9 h-9 rounded-full btn-glow text-white font-bold text-xs flex items-center justify-center shrink-0">TH</button>
+                </div>
+            </header>
+
+            <main id="view-container" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"></main>
+        </div>
+    </div>
+
+    <!-- Notifications Drawer -->
+    <div id="notif-drawer" class="fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] glass-card rounded-2xl p-4 hidden border border-sky-400/25 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-white">Notificações</h4>
+            <button onclick="toggleNotifDrawer()" class="text-xs text-slate-400 hover:text-white">Fechar</button>
+        </div>
+        <div id="notif-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+    </div>
+
+    <!-- Dynamic Generic Modal -->
+    <div id="app-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div id="app-modal-box" class="glass-card w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 animate-enter border border-sky-400/25"></div>
+    </div>
+
+    <!-- Hidden File Input for Import JSON / Upload Lua -->
+    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="handleImportJson(event)">
+
+    <script>
+        // =========================================================================
+        // STATE & PERSISTENCE (localStorage)
+        // =========================================================================
+        const STORAGE_KEY = 'thauanhub_full_v2';
+        const ACCENTS = {
+            blue: { label: 'Azul Elétrico', a1: '#3b82f6', a2: '#06b6d4', glow: 'rgba(6,182,212,0.45)' },
+            cyan: { label: 'Ciano Neon', a1: '#0891b2', a2: '#22d3ee', glow: 'rgba(34,211,238,0.5)' },
+            purple: { label: 'Roxo Cyber', a1: '#7c3aed', a2: '#c084fc', glow: 'rgba(192,132,252,0.45)' },
+            green: { label: 'Verde Matrix', a1: '#059669', a2: '#34d399', glow: 'rgba(52,211,153,0.45)' }
+        };
+
+        const defaultState = {
+            user: { name: 'Thauan Owner', email: 'owner@thauanhub.gg', initials: 'TH', twoFA: true },
+            accent: 'blue',
+            activeProjectId: 'proj_bf',
+            maintenance: false,
+            maintenanceMsg: 'Voltamos em breve! Atualizando offsets do servidor.',
+            hwidCooldownHours: 12,
+            defaultPrefix: 'THAUAN-',
+            timezone: 'America/Sao_Paulo',
+            apiKey: 'th_live_9f8a2c4e7b1d6a3f0e5c8b2a1d4e7f90',
+            showApiKey: false,
+            webhookUrl: 'https://discord.com/api/webhooks/123456789/thauanhub-logs',
+            botToken: 'MTExMjIyMzMz.Gabc12.thauanhub_bot_mock',
+            telegramAlerts: false,
+            sessions: [
+                { id: 's1', device: 'Chrome • Android 15 (Mobile)', ip: '177.22.41.10', active: 'Agora' },
+                { id: 's2', device: 'Windows 11 • Edge', ip: '177.22.41.12', active: 'Há 2 horas' }
+            ],
+            projects: [
+                { id: 'proj_bf', name: 'Thauan Hub - Blox Fruits', game: 'Blox Fruits', icon: '⚔️', color: '#3b82f6', status: 'Ativo', executions: 942100 },
+                { id: 'proj_kt', name: 'Thauan Hub Kaitun', game: 'Blox Fruits (Kaitun)', icon: '🤖', color: '#06b6d4', status: 'Ativo', executions: 381400 },
+                { id: 'proj_kl', name: 'King Legacy VIP', game: 'King Legacy', icon: '👑', color: '#8b5cf6', status: 'Pausado', executions: 159400 }
+            ],
+            scripts: [
+                {
+                    id: 'scr_1', projectId: 'proj_bf', name: 'Main Loader v2.4', slug: 'bf-main', status: 'Ativo',
+                    code: 'local ThauanHub = {}\ngetgenv().AutoFarm = true\nfunction ThauanHub:Init()\n    print("ThauanHub Blox Fruits v2.4 carregado!")\nend\nreturn ThauanHub:Init()',
+                    build: { preset: 'Luraph-Like', antiTamper: true, antiDump: true, cff: true, stringEnc: true, watermark: 'Protected by ThauanHub v2.0', keySystem: true, hwidLock: true, executors: ['Wave', 'Delta', 'Solara', 'Fluxus', 'Codex'] },
+                    history: [
+                        { ver: 'v2.4', date: '25/12/2026 21:10', size: '48.2 KB', preset: 'Luraph-Like' },
+                        { ver: 'v2.3', date: '20/12/2026 14:32', size: '44.9 KB', preset: 'Custom VM' }
+                    ]
+                },
+                {
+                    id: 'scr_2', projectId: 'proj_kt', name: 'Auto Farm Kaitun', slug: 'bf-kaitun', status: 'Ativo',
+                    code: 'getgenv().AutoKaitun = true\ngetgenv().FastAttack = true\nprint("Kaitun Mode iniciado com sucesso.")',
+                    build: { preset: 'Custom VM', antiTamper: true, antiDump: true, cff: false, stringEnc: true, watermark: 'ThauanHub Kaitun', keySystem: true, hwidLock: true, executors: ['Wave', 'Delta', 'Codex'] },
+                    history: [{ ver: 'v1.8', date: '24/12/2026 19:00', size: '31.7 KB', preset: 'Custom VM' }]
+                }
+            ],
+            keys: [
+                { key: 'THAUAN-VIP-94X2-8K1P', hwid: 'A9F2-11C8-90E1', projectId: 'proj_bf', plan: 'Vitalícia', expires: 'Vitalícia', status: 'Ativa', note: 'Cliente VIP Discord' },
+                { key: 'THAUAN-30D-77M4-2Q9L', hwid: 'B4D1-88F0-32A7', projectId: 'proj_bf', plan: 'Mensal', expires: '24/01/2027', status: 'Ativa', note: 'Pix aprovado' },
+                { key: 'THAUAN-FREE-51P0-6Z3R', hwid: 'Sem HWID', projectId: 'proj_kt', plan: 'Reward 24h', expires: '27/12/2026', status: 'Ativa', note: 'Gerada via Linkvertise' },
+                { key: 'THAUAN-EXP-11C2-9M0X', hwid: 'D3A1-22B8-44F0', projectId: 'proj_bf', plan: 'Semanal', expires: '10/12/2026', status: 'Expirada', note: '' },
+                { key: 'THAUAN-BAN-12K9-4V8N', hwid: 'F0E3-44A2-77B9', projectId: 'proj_bf', plan: 'Mensal', expires: '10/12/2026', status: 'Banida', note: 'Tentativa de dump' }
+            ],
+            rewards: {
+                enabled: true, durationHours: 24, timerSeconds: 5, captcha: true, antiBypass: true,
+                checkpoints: [
+                    { id: 'cp1', provider: 'Linkvertise', label: 'Etapa 1 — Linkvertise Oficial', url: 'https://linkvertise.com/thauanhub-step1', enabled: true },
+                    { id: 'cp2', provider: 'LootLabs', label: 'Etapa 2 — LootLabs Bonus', url: 'https://loot-link.com/thauanhub-step2', enabled: true },
+                    { id: 'cp3', provider: 'Work.ink', label: 'Etapa 3 — Work.ink Final', url: 'https://work.ink/thauanhub-step3', enabled: false }
+                ]
+            },
+            storePlans: [
+                { id: 'pl_1', name: 'Key 7 Dias', price: 'R$ 9,90', badge: 'Iniciante', features: ['Acesso total ao Hub', '1 HWID vinculado', 'Suporte via Ticket'], popular: false, method: 'Pix' },
+                { id: 'pl_2', name: 'Key 30 Dias', price: 'R$ 24,90', badge: 'Mais Vendido', features: ['Acesso a todos os scripts', 'Reset de HWID a cada 12h', 'Prioridade nas atualizações'], popular: true, method: 'Pix / Cartão' },
+                { id: 'pl_3', name: 'Key Vitalícia', price: 'R$ 69,90', badge: 'VIP', features: ['Acesso permanente', 'Suporte VIP 24/7', 'Cargo exclusivo no Discord'], popular: false, method: 'Pix / Cartão' }
+            ],
+            logs: [
+                { id: 'l1', time: '00:31:02', type: 'Execução', severity: 'Info', msg: 'Key THAUAN-VIP-94X2-8K1P executou Main Loader v2.4 (Wave)', payload: { key: 'THAUAN-VIP-94X2-8K1P', executor: 'Wave', placeId: 2753915549 } },
+                { id: 'l2', time: '00:28:14', type: 'HWID Mismatch', severity: 'Warning', msg: 'Tentativa bloqueada em THAUAN-30D-77M4-2Q9L', payload: { expected: 'B4D1-88F0', received: '99F1-00C2' } },
+                { id: 'l3', time: '00:21:40', type: 'Segurança', severity: 'Erro', msg: 'Tentativa de HTTP Spy detectada e bloqueada', payload: { reason: 'anti_tamper_trigger', ip: '189.12.x.x' } },
+                { id: 'l4', time: '00:15:08', type: 'Auth', severity: 'Info', msg: 'Login realizado por owner@thauanhub.gg', payload: { method: 'password', twoFA: true } }
+            ],
+            notifications: [
+                { id: 'n1', text: 'Novo pico: 18.420 execuções hoje!', time: 'Há 5 min' },
+                { id: 'n2', text: 'HWID Mismatch bloqueado em THAUAN-30D', time: 'Há 14 min' },
+                { id: 'n3', text: 'Build v2.4 concluído sem erros.', time: 'Há 1 hora' }
+            ]
+        };
+
+        let state = loadState();
+        let currentView = 'overview';
+        let overviewRange = '7d';
+        let rewardTab = 'checkpoints';
+        let keyFilters = { search: '', status: 'Todas', projectId: 'Todos', plan: 'Todos' };
+        let selectedKeys = new Set();
+        let logFilters = { search: '', severity: 'Todos', type: 'Todos' };
+        let apiLang = 'luau';
+
+        // Public Reward Page state
+        let rewardSession = { stepIndex: 0, timer: 0, interval: null, captchaOk: false, generatedKey: null };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(raw) } : JSON.parse(JSON.stringify(defaultState));
+            } catch {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        }
+        function applyAccent(key) {
+            const a = ACCENTS[key] || ACCENTS.blue;
+            document.documentElement.style.setProperty('--accent', a.a1);
+            document.documentElement.style.setProperty('--accent-2', a.a2);
+            document.documentElement.style.setProperty('--accent-glow', a.glow);
+            state.accent = key;
+            saveState();
+        }
+        function addLog(type, severity, msg, payload = {}) {
+            const time = new Date().toTimeString().slice(0, 8);
+            state.logs.unshift({ id: 'l_' + Date.now(), time, type, severity, msg, payload });
+            if (state.logs.length > 80) state.logs.pop();
+            saveState();
+        }
+
+        // =========================================================================
+        // UI HELPERS (ui.js)
+        // =========================================================================
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const cls = type === 'error' ? 'border-rose-500/40 bg-rose-950/95 text-rose-200' : type === 'warn' ? 'border-amber-500/40 bg-amber-950/95 text-amber-200' : 'border-sky-400/40 bg-slate-900/95 text-sky-200';
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border ${cls} shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 animate-enter`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : type === 'warn' ? 'bg-amber-400' : 'bg-sky-400'}"></span><span>${msg}</span>`;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3000);
+        }
+
+        function copyText(text, msg = 'Copiado!') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast(msg); } catch { showToast('Erro ao copiar', 'error'); }
+            document.body.removeChild(ta);
+        }
+
+        function downloadFile(filename, content, mime = 'text/plain') {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function openModal(html, maxW = 'max-w-xl') {
+            const m = document.getElementById('app-modal');
+            const box = document.getElementById('app-modal-box');
+            box.className = `glass-card w-full ${maxW} max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 animate-enter border border-sky-400/25`;
+            box.innerHTML = html;
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeModal() {
+            const m = document.getElementById('app-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function toggleNotifDrawer() {
+            const d = document.getElementById('notif-drawer');
+            const isHidden = d.classList.toggle('hidden');
+            if (!isHidden) {
+                document.getElementById('notif-dot').classList.add('hidden');
+                document.getElementById('notif-list').innerHTML = state.notifications.map(n => `
+                    <div class="p-3 rounded-xl bg-obsidian/80 border border-slate-800">
+                        <div class="text-slate-200">${n.text}</div>
+                        <div class="text-[10px] text-slate-500 mt-1">${n.time}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // =========================================================================
+        // LANDING & STOREFRONT (landing.js + store.css)
+        // =========================================================================
+        function renderLandingStore() {
+            const g = document.getElementById('landing-store-grid');
+            if (!g) return;
+            g.innerHTML = state.storePlans.map(p => `
+                <div class="glass-card rounded-2xl p-6 flex flex-col relative ${p.popular ? 'border-sky-400/50 shadow-lg shadow-blue-500/20' : ''}">
+                    ${p.popular ? `<span class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full btn-glow text-[10px] font-bold text-white uppercase">${p.badge}</span>` : `<div class="text-xs font-semibold text-slate-400 mb-1">${p.badge}</div>`}
+                    <h3 class="text-lg font-bold text-white mt-1">${p.name}</h3>
+                    <div class="text-3xl font-extrabold text-white my-3">${p.price}</div>
+                    <div class="text-[11px] text-cyan-400 mb-4">Pagamento via ${p.method}</div>
+                    <ul class="space-y-2 text-sm text-slate-300 mb-6 flex-1">
+                        ${p.features.map(f => `<li>✓ ${f}</li>`).join('')}
+                    </ul>
+                    <button onclick="showToast('Checkout simulado para ${p.name}!')" class="${p.popular ? 'btn-glow text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'} w-full py-2.5 rounded-xl text-sm font-semibold transition">Comprar Agora</button>
+                </div>
+            `).join('');
+        }
+
+        function animateCounters() {
+            document.querySelectorAll('.counter').forEach(el => {
+                const target = Number(el.dataset.target);
+                let cur = 0;
+                const step = Math.max(1, Math.floor(target / 36));
+                const t = setInterval(() => {
+                    cur += step;
+                    if (cur >= target) { el.textContent = target.toLocaleString('pt-BR'); clearInterval(t); }
+                    else el.textContent = cur.toLocaleString('pt-BR');
+                }, 25);
+            });
+        }
+
+        // =========================================================================
+        // PUBLIC REWARD PAGE (reward.js)
+        // =========================================================================
+        function openRewardPage() {
+            clearInterval(rewardSession.interval);
+            rewardSession = { stepIndex: 0, timer: 0, interval: null, captchaOk: false, generatedKey: null };
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('dashboard-app').classList.add('hidden');
+            document.getElementById('reward-page').classList.remove('hidden');
+            renderRewardPage();
+        }
+        function closeRewardPage() {
+            clearInterval(rewardSession.interval);
+            document.getElementById('reward-page').classList.add('hidden');
+            document.getElementById('landing-page').classList.remove('hidden');
+        }
+        function renderRewardPage() {
+            const card = document.getElementById('reward-card');
+            const activeCps = state.rewards.checkpoints.filter(c => c.enabled);
+            const total = activeCps.length;
+
+            if (!state.rewards.enabled || total === 0) {
+                card.innerHTML = `<div class="text-center py-6"><div class="text-4xl mb-3">🔒</div><h2 class="text-xl font-bold text-white mb-2">Key System Pausado</h2><p class="text-sm text-slate-400">Os checkpoints públicos estão desativados pelo administrador no momento.</p></div>`;
+                return;
+            }
+            if (rewardSession.generatedKey) {
+                card.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-3xl mx-auto mb-4">🎉</div>
+                        <h2 class="text-2xl font-extrabold text-white mb-1">Key Liberada!</h2>
+                        <p class="text-xs text-slate-400 mb-5">Válida por ${state.rewards.durationHours} hora(s). Copie e cole no seu executor.</p>
+                        <div class="p-4 rounded-xl bg-obsidian border border-sky-400/30 font-mono text-sm text-sky-300 font-bold mb-4 break-all">${rewardSession.generatedKey}</div>
+                        <button onclick="copyText('${rewardSession.generatedKey}', 'Key copiada!')" class="btn-glow w-full py-3 rounded-xl text-sm font-semibold text-white mb-2">Copiar Minha Key</button>
+                        <button onclick="openRewardPage()" class="w-full py-2.5 rounded-xl bg-slate-800 text-xs text-slate-300 font-medium">Gerar Outra</button>
+                    </div>`;
+                return;
+            }
+            const cp = activeCps[rewardSession.stepIndex];
+            const pct = Math.round(((rewardSession.stepIndex) / total) * 100);
+            card.innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="text-xs font-bold accent-text uppercase tracking-wider mb-1">ThauanHub Key System</div>
+                    <h2 class="text-2xl font-extrabold text-white">Etapa ${rewardSession.stepIndex + 1} de ${total}</h2>
+                    <p class="text-xs text-slate-400 mt-1">Conclua o checkpoint para receber uma key de ${state.rewards.durationHours}h.</p>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div class="h-full btn-glow transition-all duration-500" style="width:${pct}%"></div>
+                </div>
+                <div class="p-4 rounded-2xl bg-obsidian/90 border border-slate-800 mb-5 flex items-center justify-between">
+                    <div>
+                        <div class="text-sm font-bold text-white">${cp.label}</div>
+                        <div class="text-[11px] text-slate-400 font-mono mt-0.5">${cp.provider}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold accent-bg-soft text-sky-300">Pendente</span>
+                </div>
+                ${state.rewards.captcha ? `
+                    <label class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 mb-5 cursor-pointer">
+                        <input type="checkbox" ${rewardSession.captchaOk ? 'checked' : ''} onchange="rewardSession.captchaOk=this.checked; renderRewardPage();" class="w-4 h-4 accent-cyan-400">
+                        <span class="text-xs text-slate-200 font-medium">Não sou um robô (Anti-Bot Verification)</span>
+                    </label>` : ''}
+                ${rewardSession.timer > 0 ? `
+                    <button disabled class="w-full py-3.5 rounded-xl bg-slate-800 text-sky-300 text-sm font-semibold">Aguarde ${rewardSession.timer}s para continuar...</button>
+                ` : `
+                    <button onclick="startRewardCheckpoint()" class="btn-glow w-full py-3.5 rounded-xl text-sm font-semibold text-white">Continuar Checkpoint (${cp.provider}) →</button>
+                `}
+            `;
+        }
+        function startRewardCheckpoint() {
+            if (state.rewards.captcha && !rewardSession.captchaOk) {
+                showToast('Marque a verificação Anti-Bot primeiro!', 'warn');
+                return;
+            }
+            rewardSession.timer = state.rewards.antiBypass ? (state.rewards.timerSeconds || 5) : 1;
+            renderRewardPage();
+            clearInterval(rewardSession.interval);
+            rewardSession.interval = setInterval(() => {
+                rewardSession.timer--;
+                if (rewardSession.timer <= 0) {
+                    clearInterval(rewardSession.interval);
+                    const activeCps = state.rewards.checkpoints.filter(c => c.enabled);
+                    if (rewardSession.stepIndex + 1 < activeCps.length) {
+                        rewardSession.stepIndex++;
+                        rewardSession.captchaOk = false;
+                        showToast('Etapa concluída!');
+                    } else {
+                        const rand = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+                        const newKey = `${state.defaultPrefix}FREE-${rand()}-${rand()}`;
+                        rewardSession.generatedKey = newKey;
+                        state.keys.unshift({ key: newKey, hwid: 'Sem HWID', projectId: state.activeProjectId, plan: `Reward ${state.rewards.durationHours}h`, expires: `${state.rewards.durationHours}h`, status: 'Ativa', note: 'Checkpoint público' });
+                        addLog('Execução', 'Info', `Key pública gerada via Reward Gate: ${newKey}`, { key: newKey });
+                        saveState();
+                        showToast('Key gerada com sucesso!');
+                    }
+                }
+                renderRewardPage();
+            }, 1000);
+        }
+
+        // =========================================================================
+        // AUTH (auth.js)
+        // =========================================================================
+        function openAuthModal(tab = 'login') {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            document.getElementById('auth-modal').classList.add('flex');
+            switchAuthTab(tab);
+        }
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('auth-modal').classList.remove('flex');
+        }
+        function switchAuthTab(tab) {
+            const title = document.getElementById('auth-title');
+            const nameW = document.getElementById('auth-name-wrap');
+            const passW = document.getElementById('auth-pass-wrap');
+            const btn = document.getElementById('auth-submit-btn');
+            const tl = document.getElementById('tab-login');
+            const tr = document.getElementById('tab-register');
+            if (tab === 'forgot') {
+                title.textContent = 'Recuperar Senha';
+                nameW.classList.add('hidden'); passW.classList.add('hidden');
+                btn.textContent = 'Enviar Link de Recuperação';
+                btn.dataset.mode = 'forgot';
+            } else {
+                const isL = tab === 'login';
+                title.textContent = isL ? 'Entrar no ThauanHub' : 'Criar Conta';
+                nameW.classList.toggle('hidden', isL); passW.classList.remove('hidden');
+                btn.textContent = isL ? 'Acessar Painel' : 'Criar Minha Conta';
+                btn.dataset.mode = tab;
+                tl.className = isL ? 'py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white' : 'py-2 text-xs font-semibold rounded-lg text-slate-400';
+                tr.className = !isL ? 'py-2 text-xs font-semibold rounded-lg bg-blue-600 text-white' : 'py-2 text-xs font-semibold rounded-lg text-slate-400';
+            }
+        }
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const mode = document.getElementById('auth-submit-btn').dataset.mode;
+            if (mode === 'forgot') {
+                showToast('Link de recuperação enviado para seu e-mail!');
+                switchAuthTab('login');
+                return;
+            }
+            const name = document.getElementById('auth-name').value || state.user.name;
+            const email = document.getElementById('auth-email').value || state.user.email;
+            state.user.name = name; state.user.email = email;
+            state.user.initials = name.slice(0, 2).toUpperCase();
+            saveState();
+            addLog('Auth', 'Info', `Sessão iniciada por ${email}`);
+            closeAuthModal();
+            enterDashboard();
+            showToast(`Bem-vindo, ${name}!`);
+        }
+        function quickOwnerLogin() {
+            closeAuthModal();
+            enterDashboard();
+            showToast('Acesso Owner liberado!');
+        }
+
+        // =========================================================================
+        // SHELL & NAVIGATION (shell.js)
+        // =========================================================================
+        function enterDashboard() {
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('reward-page').classList.add('hidden');
+            document.getElementById('dashboard-app').classList.remove('hidden');
+            updateShell();
+            switchView(currentView);
+        }
+        function backToLanding() {
+            document.getElementById('dashboard-app').classList.add('hidden');
+            document.getElementById('landing-page').classList.remove('hidden');
+            renderLandingStore();
+        }
+        function toggleSidebar(open) {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+        }
+        function updateShell() {
+            const p = state.projects.find(x => x.id === state.activeProjectId) || state.projects[0];
+            if (p) document.getElementById('sidebar-active-project').textContent = `${p.icon} ${p.name}`;
+            document.getElementById('topbar-avatar').textContent = state.user.initials || 'TH';
+            const pill = document.getElementById('maintenance-pill');
+            if (state.maintenance) {
+                pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/15 border-amber-500/35 text-amber-300';
+                pill.textContent = '● Manutenção ON';
+            } else {
+                pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
+                pill.textContent = '● Sistema Online';
+            }
+        }
+        function toggleMaintenance() {
+            state.maintenance = !state.maintenance;
+            saveState(); updateShell();
+            addLog('Segurança', state.maintenance ? 'Warning' : 'Info', `Modo Manutenção ${state.maintenance ? 'ATIVADO' : 'DESATIVADO'}`);
+            showToast(`Modo Manutenção ${state.maintenance ? 'ativado' : 'desativado'}!`, state.maintenance ? 'warn' : 'success');
+        }
+        function switchView(view) {
+            currentView = view;
+            toggleSidebar(false);
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const act = b.dataset.view === view;
+                b.className = act
+                    ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-white accent-bg-soft border border-sky-400/30 transition'
+                    : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-400 hover:text-white hover:bg-white/5 transition';
+            });
+            const titles = {
+                overview: 'Visão Geral', projects: 'Projetos', scripts: 'Scripts & Build',
+                keys: 'Gerenciador de Keys', rewards: 'Recompensas & Loja', logs: 'Logs do Sistema',
+                developer: 'API & Desenvolvedor', settings: 'Configurações'
+            };
+            document.getElementById('view-title').textContent = titles[view];
+            renderView(view);
+        }
+
+        // =========================================================================
+        // 8 DASHBOARD VIEWS
+        // =========================================================================
+        function renderView(view) {
+            const c = document.getElementById('view-container');
+
+            // 1. OVERVIEW
+            if (view === 'overview') {
+                const activeKeys = state.keys.filter(k => k.status === 'Ativa').length;
+                const bannedKeys = state.keys.filter(k => k.status === 'Banida').length;
+                const pts7 = [42, 68, 54, 86, 79, 96, 88];
+                const pts30 = [30, 45, 50, 62, 58, 70, 66, 78, 84, 92, 85, 98];
+                const data = overviewRange === '7d' ? pts7 : pts30;
+                const labels = overviewRange === '7d' ? ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'] : data.map((_, i) => `D${i+1}`);
+
+                c.innerHTML = `
+                    <div class="animate-enter space-y-6">
+                        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                            <div class="glass-card rounded-2xl p-4 sm:p-5"><div class="text-xs text-slate-400">Execuções Hoje</div><div class="text-2xl font-extrabold text-white mt-1">18.420</div><div class="text-[11px] text-emerald-400 mt-1">↑ +14.2%</div></div>
+                            <div class="glass-card rounded-2xl p-4 sm:p-5"><div class="text-xs text-slate-400">Keys Ativas</div><div class="text-2xl font-extrabold accent-text mt-1">${activeKeys}</div><div class="text-[11px] text-slate-400 mt-1">Total: ${state.keys.length}</div></div>
+                            <div class="glass-card rounded-2xl p-4 sm:p-5"><div class="text-xs text-slate-400">Scripts</div><div class="text-2xl font-extrabold text-white mt-1">${state.scripts.length}</div><div class="text-[11px] text-emerald-400 mt-1">${state.scripts.filter(s=>s.status==='Ativo').length} online</div></div>
+                            <div class="glass-card rounded-2xl p-4 sm:p-5"><div class="text-xs text-slate-400">Bloqueados</div><div class="text-2xl font-extrabold text-rose-400 mt-1">${bannedKeys}</div><div class="text-[11px] text-slate-400 mt-1">Anti-Tamper</div></div>
+                            <div class="glass-card rounded-2xl p-4 sm:p-5 col-span-2 lg:col-span-1"><div class="text-xs text-slate-400">Conversões</div><div class="text-2xl font-extrabold text-emerald-400 mt-1">R$ 2.840</div><div class="text-[11px] text-emerald-300 mt-1">Este mês</div></div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="flex flex-wrap gap-2.5">
+                            <button onclick="openScriptModal()" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">+ Criar Script</button>
+                            <button onclick="openKeyModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white">🔑 Gerar Keys</button>
+                            <button onclick="openRewardPage()" class="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs font-semibold text-cyan-300">🎁 Ver Checkpoints</button>
+                            <button onclick="massResetHwid()" class="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300">↺ Resetar HWID em Massa</button>
+                        </div>
+
+                        <div class="grid lg:grid-cols-3 gap-6">
+                            <div class="lg:col-span-2 glass-card rounded-2xl p-5 sm:p-6">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="font-bold text-white">Execuções</h3>
+                                    <div class="flex gap-1 bg-obsidian p-1 rounded-lg border border-slate-800">
+                                        <button onclick="overviewRange='7d'; renderView('overview')" class="px-2.5 py-1 rounded text-[11px] font-semibold ${overviewRange==='7d'?'bg-blue-600 text-white':'text-slate-400'}">7 dias</button>
+                                        <button onclick="overviewRange='30d'; renderView('overview')" class="px-2.5 py-1 rounded text-[11px] font-semibold ${overviewRange==='30d'?'bg-blue-600 text-white':'text-slate-400'}">30 dias</button>
+                                    </div>
+                                </div>
+                                <div class="h-48 flex items-end gap-2 sm:gap-3 px-1">
+                                    ${data.map((v, i) => `
+                                        <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                                            <div class="w-full rounded-t-lg transition-all duration-500 hover:brightness-125" style="height:${v}%; background: linear-gradient(to top, var(--accent), var(--accent-2));"></div>
+                                            <span class="text-[10px] text-slate-500 font-medium">${labels[i]}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="glass-card rounded-2xl p-5 sm:p-6">
+                                <h3 class="font-bold text-white mb-4">Atividade Recente</h3>
+                                <div class="space-y-2.5">
+                                    ${state.logs.slice(0, 5).map(l => `
+                                        <div class="p-3 rounded-xl bg-obsidian/70 border border-slate-800 text-xs">
+                                            <div class="flex justify-between mb-1"><span class="font-semibold accent-text">${l.type}</span><span class="text-slate-500 font-mono">${l.time}</span></div>
+                                            <div class="text-slate-300 leading-snug">${l.msg}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            // 2. PROJECTS
+            if (view === 'projects') {
+                c.innerHTML = `
+                    <div class="animate-enter space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <p class="text-sm text-slate-400">CRUD completo de projetos com duplicação e loadstring.</p>
+                            <button onclick="openProjectModal()" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">+ Novo Projeto</button>
+                        </div>
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            ${state.projects.map(p => {
+                                const act = p.id === state.activeProjectId;
+                                const sc = state.scripts.filter(s => s.projectId === p.id).length;
+                                const kc = state.keys.filter(k => k.projectId === p.id && k.status === 'Ativa').length;
+                                return `
+                                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between ${act ? 'accent-border' : ''}">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-3">
+                                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl" style="background:${p.color}25; border:1px solid ${p.color}55;">${p.icon}</div>
+                                            <button onclick="toggleProjectStatus('${p.id}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${p.status==='Ativo'?'bg-emerald-500/15 text-emerald-400':'bg-amber-500/15 text-amber-300'}">${p.status}</button>
+                                        </div>
+                                        <h3 class="font-bold text-white text-base">${p.name}</h3>
+                                        <div class="text-xs text-slate-400 mt-0.5">${p.game} • <span class="font-mono">${p.id}</span></div>
+                                        <div class="grid grid-cols-2 gap-2 mt-4 text-xs">
+                                            <div class="p-2 rounded-lg bg-obsidian border border-slate-800 text-slate-300"><b>${sc}</b> scripts</div>
+                                            <div class="p-2 rounded-lg bg-obsidian border border-slate-800 text-slate-300"><b>${kc}</b> keys ativas</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 space-y-2">
+                                        <button onclick="selectProject('${p.id}')" class="w-full py-2 rounded-xl text-xs font-semibold ${act?'accent-bg-soft text-sky-300 border border-sky-400/30':'bg-slate-800 hover:bg-slate-700 text-white'}">${act?'● Projeto Ativo':'Definir como Ativo'}</button>
+                                        <div class="flex gap-1.5 text-[11px]">
+                                            <button onclick="copyText('loadstring(game:HttpGet(&quot;https://api.thauanhub.gg/v2/p/${p.id}&quot;))()', 'Loader copiado!')" class="flex-1 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-slate-300">Copiar Loader</button>
+                                            <button onclick="openProjectModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-sky-300">Editar</button>
+                                            <button onclick="duplicateProject('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-slate-300" title="Duplicar">⧉</button>
+                                            <button onclick="deleteProject('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300">🗑</button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            // 3. SCRIPTS & BUILD
+            if (view === 'scripts') {
+                c.innerHTML = `
+                    <div class="animate-enter space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <p class="text-sm text-slate-400">Editor Luau, upload de arquivo, build com ofuscação e histórico de versões.</p>
+                            <div class="flex gap-2">
+                                <button onclick="openScriptModal()" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">+ Novo Script</button>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            ${state.scripts.map(s => `
+                                <div class="glass-card rounded-2xl p-5">
+                                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                        <div>
+                                            <h3 class="font-bold text-white text-base">${s.name}</h3>
+                                            <div class="text-xs text-slate-400 font-mono">/${s.slug} • Preset: <span class="accent-text">${s.build.preset}</span> • Versões: ${s.history.length}</div>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1.5 text-xs">
+                                            <button onclick="openBuildModal('${s.id}')" class="btn-glow px-3 py-1.5 rounded-lg font-semibold text-white">⚡ Build / Ofuscar</button>
+                                            <button onclick="openScriptModal('${s.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300">Editar</button>
+                                            <button onclick="copyText('loadstring(game:HttpGet(&quot;https://api.thauanhub.gg/v2/loader/${s.slug}&quot;))()', 'Loadstring copiado!')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white">Loadstring</button>
+                                            <button onclick="downloadFile('${s.slug}.lua', state.scripts.find(x=>x.id==='${s.id}').code); showToast('Download iniciado!')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300">⬇ .lua</button>
+                                            <button onclick="deleteScript('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300">🗑</button>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5 mb-3">
+                                        ${s.build.executors.map(ex => `<span class="px-2 py-0.5 rounded bg-obsidian border border-slate-800 text-[10px] text-emerald-300">● ${ex}</span>`).join('')}
+                                        ${s.build.antiTamper ? '<span class="px-2 py-0.5 rounded bg-blue-500/15 text-[10px] text-sky-300">Anti-Tamper</span>' : ''}
+                                        ${s.build.hwidLock ? '<span class="px-2 py-0.5 rounded bg-cyan-500/15 text-[10px] text-cyan-300">HWID Lock</span>' : ''}
+                                    </div>
+                                    <pre class="bg-obsidian/90 rounded-xl p-3.5 border border-slate-800 text-xs font-mono text-sky-200 overflow-x-auto max-h-40">${s.code.replace(/</g,'&lt;')}</pre>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            // 4. KEYS
+            if (view === 'keys') {
+                const filtered = state.keys.filter(k => {
+                    const ms = keyFilters.status === 'Todas' || (keyFilters.status === 'Sem HWID' ? k.hwid === 'Sem HWID' : k.status === keyFilters.status);
+                    const mp = keyFilters.projectId === 'Todos' || k.projectId === keyFilters.projectId;
+                    const mq = !keyFilters.search || k.key.toLowerCase().includes(keyFilters.search.toLowerCase()) || k.hwid.toLowerCase().includes(keyFilters.search.toLowerCase()) || (k.note||'').toLowerCase().includes(keyFilters.search.toLowerCase());
+                    return ms && mp && mq;
+                });
+                c.innerHTML = `
+                    <div class="animate-enter space-y-4">
+                        <div class="flex flex-col lg:flex-row gap-3 justify-between">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${['Todas','Ativa','Expirada','Banida','Sem HWID'].map(st => `
+                                    <button onclick="keyFilters.status='${st}'; renderView('keys')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${keyFilters.status===st?'accent-bg-soft accent-border text-white':'bg-slate-900 border-slate-800 text-slate-400'}">${st}</button>
+                                `).join('')}
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" value="${keyFilters.search}" oninput="keyFilters.search=this.value; renderView('keys')" placeholder="Buscar key, HWID, nota..." class="px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-xs text-white flex-1 sm:w-52">
+                                <button onclick="exportKeys('csv')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 font-semibold">CSV</button>
+                                <button onclick="exportKeys('txt')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 font-semibold">TXT</button>
+                            </div>
+                        </div>
+
+                        ${selectedKeys.size > 0 ? `
+                            <div class="p-3 rounded-xl accent-bg-soft border border-sky-400/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="text-white font-semibold">${selectedKeys.size} key(s) selecionada(s)</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="bulkKeyAction('reset')" class="px-3 py-1 rounded-lg bg-blue-600/40 text-sky-200 font-semibold">Reset HWID</button>
+                                    <button onclick="bulkKeyAction('ban')" class="px-3 py-1 rounded-lg bg-amber-500/30 text-amber-200 font-semibold">Banir</button>
+                                    <button onclick="bulkKeyAction('delete')" class="px-3 py-1 rounded-lg bg-rose-500/30 text-rose-200 font-semibold">Excluir</button>
+                                </div>
+                            </div>` : ''}
+
+                        <div class="glass-card rounded-2xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-900/80 text-slate-400 uppercase border-b border-slate-800">
+                                        <tr>
+                                            <th class="px-3 py-3 w-8"><input type="checkbox" onchange="toggleAllKeys(this.checked)" class="accent-sky-400"></th>
+                                            <th class="px-3 py-3">Key / Nota</th>
+                                            <th class="px-3 py-3">HWID</th>
+                                            <th class="px-3 py-3">Plano / Exp.</th>
+                                            <th class="px-3 py-3">Status</th>
+                                            <th class="px-3 py-3 text-right">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-800/70">
+                                        ${filtered.map(k => `
+                                            <tr class="hover:bg-white/[0.02]">
+                                                <td class="px-3 py-3"><input type="checkbox" ${selectedKeys.has(k.key)?'checked':''} onchange="toggleKeySel('${k.key}', this.checked)" class="accent-sky-400"></td>
+                                                <td class="px-3 py-3 whitespace-nowrap">
+                                                    <div class="font-mono text-sky-300 font-semibold">${k.key}</div>
+                                                    ${k.note ? `<div class="text-[10px] text-slate-500">${k.note}</div>` : ''}
+                                                </td>
+                                                <td class="px-3 py-3 font-mono text-slate-400 whitespace-nowrap">${k.hwid}</td>
+                                                <td class="px-3 py-3 whitespace-nowrap"><div class="text-slate-200">${k.plan}</div><div class="text-[10px] text-slate-500">${k.expires}</div></td>
+                                                <td class="px-3 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${k.status==='Ativa'?'bg-emerald-500/15 text-emerald-400':k.status==='Banida'?'bg-rose-500/15 text-rose-400':'bg-amber-500/15 text-amber-300'}">${k.status}</span></td>
+                                                <td class="px-3 py-3 text-right whitespace-nowrap space-x-1">
+                                                    <button onclick="copyText('${k.key}','Key copiada!')" class="px-2 py-1 rounded bg-slate-800 text-slate-200">Copiar</button>
+                                                    <button onclick="resetHwid('${k.key}')" class="px-2 py-1 rounded bg-blue-600/20 text-sky-300">HWID</button>
+                                                    <button onclick="openEditKeyModal('${k.key}')" class="px-2 py-1 rounded bg-slate-800 text-amber-300">Editar</button>
+                                                    <button onclick="toggleBanKey('${k.key}')" class="px-2 py-1 rounded ${k.status==='Banida'?'bg-emerald-500/20 text-emerald-300':'bg-rose-500/20 text-rose-300'}">${k.status==='Banida'?'Desban':'Ban'}</button>
+                                                    <button onclick="deleteKey('${k.key}')" class="px-2 py-1 rounded bg-rose-500/15 text-rose-300">🗑</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            // 5. REWARDS & STORE
+            if (view === 'rewards') {
+                c.innerHTML = `
+                    <div class="animate-enter space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex gap-1 bg-obsidian p-1 rounded-xl border border-slate-800">
+                                <button onclick="rewardTab='checkpoints'; renderView('rewards')" class="px-4 py-1.5 rounded-lg text-xs font-semibold ${rewardTab==='checkpoints'?'bg-blue-600 text-white':'text-slate-400'}">Checkpoints (Get Key)</button>
+                                <button onclick="rewardTab='store'; renderView('rewards')" class="px-4 py-1.5 rounded-lg text-xs font-semibold ${rewardTab==='store'?'bg-blue-600 text-white':'text-slate-400'}">Loja / Planos</button>
+                            </div>
+                            <button onclick="openRewardPage()" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">🎁 Abrir Preview Público</button>
+                        </div>
+
+                        ${rewardTab === 'checkpoints' ? `
+                            <div class="grid lg:grid-cols-2 gap-6">
+                                <div class="glass-card rounded-2xl p-5 space-y-4">
+                                    <h3 class="font-bold text-white">Regras do Gate</h3>
+                                    <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-slate-800 text-sm"><span>Ativar Rewards</span><input type="checkbox" ${state.rewards.enabled?'checked':''} onchange="state.rewards.enabled=this.checked; saveState();" class="accent-sky-400 w-4 h-4"></label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div><label class="text-xs text-slate-400 block mb-1">Duração Key (h)</label><input type="number" value="${state.rewards.durationHours}" onchange="state.rewards.durationHours=Number(this.value); saveState();" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white"></div>
+                                        <div><label class="text-xs text-slate-400 block mb-1">Timer Anti-Bypass (s)</label><input type="number" value="${state.rewards.timerSeconds}" onchange="state.rewards.timerSeconds=Number(this.value); saveState();" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white"></div>
+                                    </div>
+                                    <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-slate-800 text-sm"><span>Verificação Anti-Bot (Captcha)</span><input type="checkbox" ${state.rewards.captcha?'checked':''} onchange="state.rewards.captcha=this.checked; saveState();" class="accent-sky-400 w-4 h-4"></label>
+                                    <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-slate-800 text-sm"><span>Proteção Anti-Bypass</span><input type="checkbox" ${state.rewards.antiBypass?'checked':''} onchange="state.rewards.antiBypass=this.checked; saveState();" class="accent-sky-400 w-4 h-4"></label>
+                                </div>
+                                <div class="glass-card rounded-2xl p-5 space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="font-bold text-white">Etapas / Provedores</h3>
+                                        <button onclick="openAddCheckpointModal()" class="px-3 py-1 rounded-lg bg-blue-600/25 text-sky-300 text-xs font-semibold">+ Etapa</button>
+                                    </div>
+                                    ${state.rewards.checkpoints.map((cp, i) => `
+                                        <div class="p-3 rounded-xl bg-obsidian border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-white truncate">${cp.label}</div>
+                                                <div class="text-slate-500 truncate">${cp.provider} • ${cp.url}</div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <button onclick="moveCheckpoint(${i}, -1)" class="px-1.5 py-1 bg-slate-800 rounded text-slate-300">↑</button>
+                                                <button onclick="moveCheckpoint(${i}, 1)" class="px-1.5 py-1 bg-slate-800 rounded text-slate-300">↓</button>
+                                                <input type="checkbox" ${cp.enabled?'checked':''} onchange="state.rewards.checkpoints[${i}].enabled=this.checked; saveState();" class="accent-emerald-400">
+                                                <button onclick="state.rewards.checkpoints.splice(${i},1); saveState(); renderView('rewards');" class="text-rose-400 px-1">✕</button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm text-slate-400">Edite os pacotes exibidos na Landing Page.</p>
+                                    <button onclick="openPlanModal()" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white">+ Novo Pacote</button>
+                                </div>
+                                <div class="grid md:grid-cols-3 gap-4">
+                                    ${state.storePlans.map((p, i) => `
+                                        <div class="glass-card rounded-2xl p-5 space-y-2">
+                                            <div class="flex justify-between"><span class="text-xs font-bold accent-text">${p.badge}</span><button onclick="state.storePlans.splice(${i},1); saveState(); renderView('rewards');" class="text-rose-400 text-xs">Excluir</button></div>
+                                            <h4 class="text-lg font-bold text-white">${p.name}</h4>
+                                            <div class="text-2xl font-extrabold text-white">${p.price}</div>
+                                            <div class="text-xs text-slate-400">${p.method}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `}
+                    </div>`;
+            }
+
+            // 6. LOGS
+            if (view === 'logs') {
+                const fl = state.logs.filter(l => {
+                    const ms = logFilters.severity === 'Todos' || l.severity === logFilters.severity;
+                    const mq = !logFilters.search || l.msg.toLowerCase().includes(logFilters.search.toLowerCase()) || l.type.toLowerCase().includes(logFilters.search.toLowerCase());
+                    return ms && mq;
+                });
+                c.innerHTML = `
+                    <div class="animate-enter space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${['Todos','Info','Warning','Erro'].map(s => `
+                                    <button onclick="logFilters.severity='${s}'; renderView('logs')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${logFilters.severity===s?'accent-bg-soft accent-border text-white':'bg-slate-900 border-slate-800 text-slate-400'}">${s}</button>
+                                `).join('')}
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" value="${logFilters.search}" oninput="logFilters.search=this.value; renderView('logs')" placeholder="Buscar logs..." class="px-3 py-1.5 rounded-xl bg-obsidian border border-slate-700 text-xs text-white">
+                                <button onclick="simulateNewLog()" class="px-3 py-1.5 rounded-xl bg-blue-600/25 text-sky-300 text-xs font-semibold">+ Simular Log</button>
+                                <button onclick="downloadFile('thauanhub-logs.json', JSON.stringify(state.logs,null,2), 'application/json'); showToast('Logs exportados!')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-emerald-300 text-xs font-semibold">Exportar</button>
+                                <button onclick="state.logs=[]; saveState(); renderView('logs'); showToast('Logs limpos!','warn')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-semibold">Limpar</button>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 space-y-2 font-mono text-xs">
+                            ${fl.length === 0 ? '<div class="text-center text-slate-500 py-8">Nenhum log encontrado.</div>' : fl.map(l => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-slate-800">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-slate-500">[${l.time}]</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.severity==='Erro'?'bg-rose-500/20 text-rose-300':l.severity==='Warning'?'bg-amber-500/20 text-amber-300':'bg-emerald-500/20 text-emerald-300'}">${l.severity}</span>
+                                        <span class="accent-text font-semibold">${l.type}</span>
+                                        <span class="text-slate-300">${l.msg}</span>
+                                    </div>
+                                    <button onclick="inspectPayload('${l.id}')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300 shrink-0 self-start sm:self-center">JSON</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            // 7. DEVELOPER
+            if (view === 'developer') {
+                const sn = {
+                    luau: `local Http = game:GetService("HttpService")\nlocal res = Http:RequestAsync({\n  Url = "https://api.thauanhub.gg/api/keys/validate",\n  Method = "POST",\n  Headers = { ["Authorization"] = "Bearer ${state.apiKey}" }\n})`,
+                    js: `await fetch("https://api.thauanhub.gg/api/keys/create", {\n  method: "POST",\n  headers: { Authorization: "Bearer ${state.apiKey}", "Content-Type": "application/json" },\n  body: JSON.stringify({ duration: "30d", qty: 1 })\n});`,
+                    python: `import requests\nr = requests.post("https://api.thauanhub.gg/api/keys/validate",\n  headers={"Authorization": "Bearer ${state.apiKey}"})\nprint(r.json())`,
+                    curl: `curl -X POST "https://api.thauanhub.gg/api/scripts/build" \\\n  -H "Authorization: Bearer ${state.apiKey}"`
+                };
+                c.innerHTML = `
+                    <div class="animate-enter space-y-6">
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-bold text-white mb-2">API Key</h3>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="${state.showApiKey?'text':'password'}" readonly value="${state.apiKey}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 font-mono text-xs text-sky-300">
+                                <div class="flex gap-2">
+                                    <button onclick="state.showApiKey=!state.showApiKey; renderView('developer')" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-white">${state.showApiKey?'Ocultar':'Mostrar'}</button>
+                                    <button onclick="copyText('${state.apiKey}','API Key copiada!')" class="px-3 py-2 rounded-xl bg-blue-600/25 text-xs text-sky-300 font-semibold">Copiar</button>
+                                    <button onclick="regenerateApiKey()" class="px-3 py-2 rounded-xl bg-amber-500/20 text-xs text-amber-300 font-semibold">Regenerar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <h3 class="font-bold text-white">Snippets de Código</h3>
+                                <div class="flex gap-1">
+                                    ${['luau','js','python','curl'].map(l => `<button onclick="apiLang='${l}'; renderView('developer')" class="px-3 py-1 rounded-lg text-xs font-semibold uppercase ${apiLang===l?'bg-blue-600 text-white':'bg-slate-800 text-slate-400'}">${l}</button>`).join('')}
+                                </div>
+                            </div>
+                            <pre class="bg-obsidian/90 rounded-xl p-4 border border-slate-800 font-mono text-xs text-sky-200 overflow-x-auto">${sn[apiLang]}</pre>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 space-y-3">
+                            <h3 class="font-bold text-white">API Endpoint Explorer (Mock Try-it-Out)</h3>
+                            <div class="grid sm:grid-cols-3 gap-2">
+                                <button onclick="tryApi('/api/keys/validate')" class="p-3 rounded-xl bg-obsidian hover:bg-slate-800 border border-slate-800 text-left text-xs"><span class="text-emerald-400 font-bold">POST</span> /api/keys/validate</button>
+                                <button onclick="tryApi('/api/keys/create')" class="p-3 rounded-xl bg-obsidian hover:bg-slate-800 border border-slate-800 text-left text-xs"><span class="text-sky-400 font-bold">POST</span> /api/keys/create</button>
+                                <button onclick="tryApi('/api/scripts/build')" class="p-3 rounded-xl bg-obsidian hover:bg-slate-800 border border-slate-800 text-left text-xs"><span class="text-purple-400 font-bold">POST</span> /api/scripts/build</button>
+                            </div>
+                            <pre id="api-try-output" class="bg-obsidian/90 rounded-xl p-4 border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto">Clique em um endpoint acima para testar...</pre>
+                        </div>
+                    </div>`;
+            }
+
+            // 8. SETTINGS
+            if (view === 'settings') {
+                c.innerHTML = `
+                    <div class="animate-enter max-w-3xl space-y-5">
+                        <div class="glass-card rounded-2xl p-6 space-y-4">
+                            <h3 class="font-bold text-white">Perfil & Tema Neon</h3>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div><label class="text-xs text-slate-400 block mb-1">Nome</label><input type="text" value="${state.user.name}" onchange="state.user.name=this.value; state.user.initials=this.value.slice(0,2).toUpperCase(); saveState(); updateShell(); showToast('Perfil salvo!');" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white"></div>
+                                <div><label class="text-xs text-slate-400 block mb-1">E-mail</label><input type="email" value="${state.user.email}" onchange="state.user.email=this.value; saveState(); showToast('E-mail salvo!');" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white"></div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400 mb-2">Cor de Destaque (Accent)</div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${Object.entries(ACCENTS).map(([k, v]) => `
+                                        <button onclick="applyAccent('${k}'); renderView('settings'); showToast('Tema alterado!');" class="px-3 py-2 rounded-xl text-xs font-semibold border flex items-center gap-2 ${state.accent===k?'border-white text-white':'border-slate-700 text-slate-300'}">
+                                            <span class="w-3 h-3 rounded-full" style="background:${v.a2}"></span>${v.label}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 space-y-3">
+                            <h3 class="font-bold text-white">Sistema & Integrações</h3>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div><label class="text-xs text-slate-400 block mb-1">Prefixo Padrão das Keys</label><input type="text" value="${state.defaultPrefix}" onchange="state.defaultPrefix=this.value.toUpperCase(); saveState();" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white font-mono"></div>
+                                <div><label class="text-xs text-slate-400 block mb-1">Cooldown Reset HWID (horas)</label><input type="number" value="${state.hwidCooldownHours}" onchange="state.hwidCooldownHours=Number(this.value); saveState();" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-sm text-white"></div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-400 block mb-1">Discord Webhook URL</label>
+                                <div class="flex gap-2">
+                                    <input type="url" value="${state.webhookUrl}" onchange="state.webhookUrl=this.value; saveState();" class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-xs text-white font-mono">
+                                    <button onclick="addLog('Execução','Info','Teste de Discord Webhook enviado'); showToast('Webhook de teste enviado!')" class="btn-glow px-4 py-2 rounded-xl text-xs font-semibold text-white shrink-0">Testar</button>
+                                </div>
+                            </div>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-slate-800 text-sm"><span>Autenticação em 2 Etapas (2FA)</span><input type="checkbox" ${state.user.twoFA?'checked':''} onchange="state.user.twoFA=this.checked; saveState();" class="accent-emerald-400 w-4 h-4"></label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian border border-slate-800 text-sm"><span>Modo Manutenção</span><input type="checkbox" ${state.maintenance?'checked':''} onchange="toggleMaintenance(); renderView('settings');" class="accent-amber-400 w-4 h-4"></label>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 space-y-3">
+                            <h3 class="font-bold text-white">Backup & Dados</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="downloadFile('thauanhub-backup.json', JSON.stringify(state,null,2), 'application/json'); showToast('Backup exportado!')" class="px-4 py-2.5 rounded-xl bg-blue-600/25 border border-sky-400/30 text-xs font-semibold text-sky-300">⬇ Exportar Backup JSON</button>
+                                <button onclick="document.getElementById('import-json-input').click()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">⬆ Importar JSON</button>
+                                <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold text-rose-300">↺ Resetar Dados Demo</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        // =========================================================================
+        // ACTIONS & MODALS
+        // =========================================================================
+        function selectProject(id) { state.activeProjectId = id; saveState(); updateShell(); renderView('projects'); showToast('Projeto ativo alterado!'); }
+        function toggleProjectStatus(id) { const p = state.projects.find(x=>x.id===id); if(p){ p.status = p.status==='Ativo'?'Pausado':'Ativo'; saveState(); renderView('projects'); } }
+        function duplicateProject(id) {
+            const p = state.projects.find(x=>x.id===id); if(!p) return;
+            state.projects.push({ ...p, id: 'proj_' + Date.now(), name: p.name + ' (Cópia)', executions: 0 });
+            saveState(); renderView('projects'); showToast('Projeto duplicado!');
+        }
+        function deleteProject(id) {
+            if (state.projects.length <= 1) return showToast('Mantenha ao menos 1 projeto.', 'warn');
+            state.projects = state.projects.filter(x=>x.id!==id);
+            if (state.activeProjectId === id) state.activeProjectId = state.projects[0].id;
+            saveState(); updateShell(); renderView('projects'); showToast('Projeto excluído!');
+        }
+        function openProjectModal(editId = null) {
+            const p = editId ? state.projects.find(x=>x.id===editId) : null;
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">${p?'Editar Projeto':'Novo Projeto'}</h3>
+                <form onsubmit="saveProjectForm(event, '${editId||''}')" class="space-y-3">
+                    <input id="pm-name" required value="${p?p.name:''}" placeholder="Nome do Projeto" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="pm-game" required value="${p?p.game:'Roblox'}" placeholder="Jogo" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                        <input id="pm-icon" value="${p?p.icon:'🚀'}" placeholder="Emoji" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-sm text-slate-300">Cancelar</button>
+                        <button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-sm font-semibold text-white">Salvar</button>
+                    </div>
+                </form>`);
+        }
+        function saveProjectForm(e, editId) {
+            e.preventDefault();
+            const name = document.getElementById('pm-name').value;
+            const game = document.getElementById('pm-game').value;
+            const icon = document.getElementById('pm-icon').value || '🚀';
+            if (editId) {
+                const p = state.projects.find(x=>x.id===editId);
+                if (p) { p.name = name; p.game = game; p.icon = icon; }
+            } else {
+                const id = 'proj_' + Date.now();
+                state.projects.push({ id, name, game, icon, color: '#3b82f6', status: 'Ativo', executions: 0 });
+                state.activeProjectId = id;
+            }
+            saveState(); updateShell(); closeModal(); renderView('projects'); showToast('Projeto salvo!');
+        }
+
+        function openScriptModal(editId = null) {
+            const s = editId ? state.scripts.find(x=>x.id===editId) : null;
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">${s?'Editar Script':'Novo Script Luau'}</h3>
+                <form onsubmit="saveScriptForm(event, '${editId||''}')" class="space-y-3">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <input id="sm-name" required value="${s?s.name:''}" placeholder="Nome do Script" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm text-white">
+                        <input id="sm-slug" required value="${s?s.slug:''}" placeholder="slug-curto" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-sm font-mono text-white">
+                    </div>
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span>Código Luau</span>
+                        <label class="cursor-pointer text-sky-400 hover:underline">Upload .lua/.luau <input type="file" accept=".lua,.luau,.txt" class="hidden" onchange="loadLuaFile(event)"></label>
+                    </div>
+                    <textarea id="sm-code" rows="8" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slate-700 text-xs font-mono text-sky-200">${s?s.code:'print("ThauanHub Loaded!")'}</textarea>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-sm text-slate-300">Cancelar</button>
+                        <button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-sm font-semibold text-white">Salvar Script</button>
+                    </div>
+                </form>`, 'max-w-2xl');
+        }
+        function loadLuaFile(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => { document.getElementById('sm-code').value = r.result; showToast(`Arquivo ${f.name} carregado!`); };
+            r.readAsText(f);
+        }
+        function saveScriptForm(e, editId) {
+            e.preventDefault();
+            const name = document.getElementById('sm-name').value;
+            const slug = document.getElementById('sm-slug').value.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+            const code = document.getElementById('sm-code').value;
+            if (editId) {
+                const s = state.scripts.find(x=>x.id===editId);
+                if (s) { s.name = name; s.slug = slug; s.code = code; }
+            } else {
+                state.scripts.unshift({
+                    id: 'scr_' + Date.now(), projectId: state.activeProjectId, name, slug, status: 'Ativo', code,
+                    build: { preset: 'Luraph-Like', antiTamper: true, antiDump: true, cff: true, stringEnc: true, watermark: 'ThauanHub v2.0', keySystem: true, hwidLock: true, executors: ['Wave','Delta','Solara','Fluxus','Codex'] },
+                    history: [{ ver: 'v1.0', date: new Date().toLocaleString('pt-BR'), size: '12.4 KB', preset: 'Luraph-Like' }]
+                });
+            }
+            saveState(); closeModal(); renderView('scripts'); showToast('Script salvo!');
+        }
+        function deleteScript(id) { state.scripts = state.scripts.filter(x=>x.id!==id); saveState(); renderView('scripts'); showToast('Script removido!'); }
+
+        function openBuildModal(id) {
+            const s = state.scripts.find(x=>x.id===id); if (!s) return;
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-1">⚡ Build & Ofuscação</h3>
+                <p class="text-xs text-slate-400 mb-4">${s.name} (/${s.slug})</p>
+                <div class="space-y-3 text-xs">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="text-slate-400 block mb-1">Preset</label><select id="bm-preset" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"><option>Luraph-Like</option><option>Custom VM</option><option>Light Minify</option></select></div>
+                        <div><label class="text-slate-400 block mb-1">Watermark</label><input id="bm-wm" value="${s.build.watermark}" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-at" type="checkbox" ${s.build.antiTamper?'checked':''} class="accent-sky-400"> Anti-Tamper</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-ad" type="checkbox" ${s.build.antiDump?'checked':''} class="accent-sky-400"> Anti-Dump</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-cff" type="checkbox" ${s.build.cff?'checked':''} class="accent-sky-400"> Control Flow Flatten</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-se" type="checkbox" ${s.build.stringEnc?'checked':''} class="accent-sky-400"> String Encryption</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-ks" type="checkbox" ${s.build.keySystem?'checked':''} class="accent-cyan-400"> Key System</label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-obsidian border border-slate-800"><input id="bm-hw" type="checkbox" ${s.build.hwidLock?'checked':''} class="accent-cyan-400"> HWID Lock</label>
+                    </div>
+                    <div id="bm-output" class="hidden p-3 rounded-xl bg-obsidian border border-emerald-500/30 font-mono text-[11px] text-emerald-300 overflow-x-auto"></div>
+                    <div class="border-t border-slate-800 pt-3">
+                        <div class="text-slate-400 font-semibold mb-1.5">Histórico de Builds</div>
+                        ${s.history.slice(0,3).map(h => `<div class="flex justify-between text-[11px] text-slate-400 py-1 border-b border-slate-800/60"><span><b>${h.ver}</b> • ${h.preset}</span><span>${h.size} • ${h.date}</span></div>`).join('')}
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-medium">Fechar</button>
+                        <button onclick="runBuild('${s.id}')" class="btn-glow flex-1 py-2.5 rounded-xl text-white font-semibold">Executar Build</button>
+                    </div>
+                </div>`, 'max-w-xl');
+        }
+        function runBuild(id) {
+            const s = state.scripts.find(x=>x.id===id); if (!s) return;
+            s.build.preset = document.getElementById('bm-preset').value;
+            s.build.watermark = document.getElementById('bm-wm').value;
+            s.build.antiTamper = document.getElementById('bm-at').checked;
+            s.build.antiDump = document.getElementById('bm-ad').checked;
+            s.build.cff = document.getElementById('bm-cff').checked;
+            s.build.stringEnc = document.getElementById('bm-se').checked;
+            s.build.keySystem = document.getElementById('bm-ks').checked;
+            s.build.hwidLock = document.getElementById('bm-hw').checked;
+            const out = `-- ${s.build.watermark} [${s.build.preset}]\nreturn(function(a,b)local c={}for i=1,#a do c[i]=string.char((a[i]-b)%256)end return loadstring(table.concat(c))()end)({108,111,97,100},14)`;
+            s.history.unshift({ ver: `v${(s.history.length + 1)}.0`, date: new Date().toLocaleString('pt-BR'), size: `${(18 + Math.random()*35).toFixed(1)} KB`, preset: s.build.preset });
+            addLog('Execução', 'Info', `Build concluído para ${s.name} (${s.build.preset})`);
+            saveState();
+            const o = document.getElementById('bm-output');
+            o.classList.remove('hidden'); o.textContent = out;
+            showToast('Build e ofuscação concluídos!');
+        }
+
+        // Keys Actions
+        function openKeyModal() {
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">Gerar Keys (Única ou Lote)</h3>
+                <form onsubmit="handleGenKeys(event)" class="space-y-3 text-sm">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="text-xs text-slate-400 block mb-1">Prefixo</label><input id="gk-prefix" value="${state.defaultPrefix}" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white font-mono"></div>
+                        <div><label class="text-xs text-slate-400 block mb-1">Quantidade (1-50)</label><input id="gk-qty" type="number" min="1" max="50" value="3" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="text-xs text-slate-400 block mb-1">Duração</label><select id="gk-dur" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"><option>1h</option><option>24h</option><option>7d</option><option selected>30d</option><option>Vitalícia</option></select></div>
+                        <div><label class="text-xs text-slate-400 block mb-1">Projeto</label><select id="gk-proj" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">${state.projects.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+                    </div>
+                    <input id="gk-note" placeholder="Nota opcional (ex: Cliente Discord)" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300">Cancelar</button>
+                        <button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-white font-semibold">Gerar</button>
+                    </div>
+                </form>`);
+        }
+        function handleGenKeys(e) {
+            e.preventDefault();
+            const pfx = (document.getElementById('gk-prefix').value || 'THAUAN-').toUpperCase();
+            const qty = Math.min(50, Math.max(1, Number(document.getElementById('gk-qty').value)));
+            const dur = document.getElementById('gk-dur').value;
+            const pid = document.getElementById('gk-proj').value;
+            const note = document.getElementById('gk-note').value;
+            const r = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+            for (let i = 0; i < qty; i++) {
+                state.keys.unshift({ key: `${pfx}${r()}-${r()}`, hwid: 'Sem HWID', projectId: pid, plan: dur, expires: dur==='Vitalícia'?'Vitalícia':`+${dur}`, status: 'Ativa', note });
+            }
+            addLog('Execução', 'Info', `${qty} key(s) gerada(s) (${dur})`);
+            saveState(); closeModal(); renderView(currentView); showToast(`${qty} key(s) gerada(s)!`);
+        }
+        function openEditKeyModal(keyStr) {
+            const k = state.keys.find(x=>x.key===keyStr); if(!k) return;
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">Editar Key</h3>
+                <form onsubmit="saveEditKey(event,'${keyStr}')" class="space-y-3 text-sm">
+                    <div class="font-mono text-sky-300 text-xs">${k.key}</div>
+                    <div><label class="text-xs text-slate-400 block mb-1">Expiração</label><input id="ek-exp" value="${k.expires}" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"></div>
+                    <div><label class="text-xs text-slate-400 block mb-1">Nota</label><input id="ek-note" value="${k.note||''}" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"></div>
+                    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300">Cancelar</button><button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-white font-semibold">Salvar</button></div>
+                </form>`);
+        }
+        function saveEditKey(e, keyStr) {
+            e.preventDefault();
+            const k = state.keys.find(x=>x.key===keyStr);
+            if (k) { k.expires = document.getElementById('ek-exp').value; k.note = document.getElementById('ek-note').value; saveState(); }
+            closeModal(); renderView('keys'); showToast('Key atualizada!');
+        }
+        function resetHwid(key) { const k = state.keys.find(x=>x.key===key); if(k){ k.hwid='Sem HWID'; addLog('HWID Mismatch','Warning',`HWID resetado: ${key}`); saveState(); renderView('keys'); showToast('HWID resetado!'); } }
+        function massResetHwid() { state.keys.forEach(k => k.hwid = 'Sem HWID'); addLog('HWID Mismatch','Warning','Reset de HWID em massa executado'); saveState(); renderView(currentView); showToast('Todos os HWIDs resetados!', 'warn'); }
+        function toggleBanKey(key) { const k = state.keys.find(x=>x.key===key); if(k){ k.status = k.status==='Banida'?'Ativa':'Banida'; saveState(); renderView('keys'); showToast('Status atualizado!'); } }
+        function deleteKey(key) { state.keys = state.keys.filter(x=>x.key!==key); selectedKeys.delete(key); saveState(); renderView('keys'); showToast('Key excluída!'); }
+        function toggleKeySel(key, chk) { chk ? selectedKeys.add(key) : selectedKeys.delete(key); renderView('keys'); }
+        function toggleAllKeys(chk) { selectedKeys = chk ? new Set(state.keys.map(k=>k.key)) : new Set(); renderView('keys'); }
+        function bulkKeyAction(act) {
+            if (act === 'reset') state.keys.forEach(k => { if(selectedKeys.has(k.key)) k.hwid='Sem HWID'; });
+            if (act === 'ban') state.keys.forEach(k => { if(selectedKeys.has(k.key)) k.status='Banida'; });
+            if (act === 'delete') state.keys = state.keys.filter(k => !selectedKeys.has(k.key));
+            selectedKeys.clear(); saveState(); renderView('keys'); showToast('Ação em lote aplicada!');
+        }
+        function exportKeys(fmt) {
+            if (fmt === 'txt') downloadFile('thauanhub-keys.txt', state.keys.map(k=>k.key).join('\n'));
+            else downloadFile('thauanhub-keys.csv', 'Key,HWID,Plano,Expiracao,Status,Nota\n' + state.keys.map(k=>`${k.key},${k.hwid},${k.plan},${k.expires},${k.status},"${k.note||''}"`).join('\n'), 'text/csv');
+            showToast(`Exportado em ${fmt.toUpperCase()}!`);
+        }
+
+        // Rewards & Store Modals
+        function moveCheckpoint(i, dir) {
+            const ni = i + dir;
+            if (ni < 0 || ni >= state.rewards.checkpoints.length) return;
+            const tmp = state.rewards.checkpoints[i];
+            state.rewards.checkpoints[i] = state.rewards.checkpoints[ni];
+            state.rewards.checkpoints[ni] = tmp;
+            saveState(); renderView('rewards');
+        }
+        function openAddCheckpointModal() {
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">Nova Etapa de Checkpoint</h3>
+                <form onsubmit="addCheckpoint(event)" class="space-y-3 text-sm">
+                    <select id="cp-prov" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white"><option>Linkvertise</option><option>LootLabs</option><option>Work.ink</option><option>AdMaven</option></select>
+                    <input id="cp-lbl" required placeholder="Nome da Etapa" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                    <input id="cp-url" required placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300">Cancelar</button><button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-white font-semibold">Adicionar</button></div>
+                </form>`);
+        }
+        function addCheckpoint(e) {
+            e.preventDefault();
+            state.rewards.checkpoints.push({ id: 'cp_'+Date.now(), provider: document.getElementById('cp-prov').value, label: document.getElementById('cp-lbl').value, url: document.getElementById('cp-url').value, enabled: true });
+            saveState(); closeModal(); renderView('rewards'); showToast('Checkpoint adicionado!');
+        }
+        function openPlanModal() {
+            openModal(`
+                <h3 class="text-lg font-bold text-white mb-4">Novo Pacote na Loja</h3>
+                <form onsubmit="addPlan(event)" class="space-y-3 text-sm">
+                    <input id="pl-name" required placeholder="Ex: Key 15 Dias" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input id="pl-price" required placeholder="R$ 14,90" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                        <input id="pl-badge" value="Novo" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
+                    </div>
+                    <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300">Cancelar</button><button type="submit" class="btn-glow flex-1 py-2.5 rounded-xl text-white font-semibold">Salvar</button></div>
+                </form>`);
+        }
+        function addPlan(e) {
+            e.preventDefault();
+            state.storePlans.push({ id: 'pl_'+Date.now(), name: document.getElementById('pl-name').value, price: document.getElementById('pl-price').value, badge: document.getElementById('pl-badge').value, features: ['Acesso completo', 'HWID Lock'], popular: false, method: 'Pix / Cartão' });
+            saveState(); closeModal(); renderView('rewards'); showToast('Pacote adicionado à Loja!');
+        }
+
+        // Logs & Developer
+        function simulateNewLog() {
+            const types = [['Execução','Info','Key executou Main Loader v2.4 (Delta)'], ['HWID Mismatch','Warning','Tentativa em dispositivo diferente'], ['Segurança','Erro','Hook detectado no cliente']];
+            const pick = types[Math.floor(Math.random()*types.length)];
+            addLog(pick[0], pick[1], pick[2], { simulated: true, ts: Date.now() });
+            renderView('logs'); showToast('Novo log registrado!');
+        }
+        function inspectPayload(id) {
+            const l = state.logs.find(x=>x.id===id); if (!l) return;
+            openModal(`<h3 class="text-base font-bold text-white mb-3">Payload JSON — ${l.type}</h3><pre class="bg-obsidian p-4 rounded-xl border border-slate-800 text-xs font-mono text-sky-300 overflow-x-auto">${JSON.stringify(l.payload || {}, null, 2)}</pre><button onclick="closeModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800 text-xs text-white font-semibold">Fechar</button>`);
+        }
+        function regenerateApiKey() {
+            let k = 'th_live_'; const ch = 'abcdef0123456789';
+            for (let i=0;i<28;i++) k += ch[Math.floor(Math.random()*ch.length)];
+            state.apiKey = k; saveState(); renderView('developer'); showToast('API Key regenerada!', 'warn');
+        }
+        function tryApi(ep) {
+            const out = document.getElementById('api-try-output');
+            out.textContent = JSON.stringify({ status: 200, endpoint: ep, latency: '42ms', ok: true, timestamp: new Date().toISOString() }, null, 2);
+            showToast(`200 OK — ${ep}`);
+        }
+
+        // Backup
+        function handleImportJson(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); applyAccent(state.accent); updateShell(); renderView(currentView); showToast('Backup importado!'); }
+                catch { showToast('JSON inválido!', 'error'); }
+            };
+            r.readAsText(f);
+        }
+        function resetDemoData() {
+            state = JSON.parse(JSON.stringify(defaultState));
+            saveState(); applyAccent(state.accent); updateShell(); renderView(currentView);
+            showToast('Dados de demonstração restaurados!', 'warn');
+        }
+
+        // Init
+        window.addEventListener('DOMContentLoaded', () => {
+            applyAccent(state.accent || 'blue');
+            renderLandingStore();
+            animateCounters();
+        });
+    </script>
+</body>
+</html>
